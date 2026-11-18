@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 Not Found</title>
+  <link rel="icon" href="img/logo.png" type="image/png">
+  <!-- Fonts & Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;900&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css?v=1.0">
+</head>
+<body>
+
+  <!-- ================= LỚP 1: MÀN HÌNH GIẢ LẬP 404 (NGỤY TRANG) ================= -->
+  <div id="fake404Screen" class="fake-404-wrapper">
+    <div id="triggerSecretAuth" class="fake-404-code" title="404">404</div>
+    <div class="fake-404-msg">Not Found</div>
+    <p style="color: #666; margin-top: 8px;">The requested URL was not found on this server.</p>
+    <div class="fake-404-hint">nginx/1.18.0 (Ubuntu)</div>
+  </div>
+
+  <!-- ================= LỚP 2: MODAL ĐĂNG NHẬP ADMIN ================= -->
+  <div id="adminLoginModal" class="admin-modal-backdrop hidden">
+    <div class="admin-login-card">
+      <div class="login-header">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>KAITO CORE ACCESS</h2>
+        <p>Hệ thống chỉ dành cho Quản trị viên</p>
+      </div>
+
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label>Tên đăng nhập / Email Admin</label>
+          <input type="text" id="inpAdminUser" class="form-input" placeholder="admin" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu</label>
+          <input type="password" id="inpAdminPass" class="form-input" placeholder="••••••••" required>
+        </div>
+        <button type="submit" id="btnAdminLogin" class="btn-cyber">
+          <i class="fa-solid fa-key"></i> Xác thực tài khoản
+        </button>
+        <button type="button" id="btnCancelLogin" class="btn-cyber btn-secondary" style="margin-top: 10px;">
+          Hủy bỏ
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= LỚP 3: MÃ PIN BẢO MẬT CẤP 2 (180605) ================= -->
+  <div id="adminPinModal" class="admin-modal-backdrop hidden">
+    <div class="admin-login-card" style="border-color: var(--accent-gold);">
+      <div class="login-header">
+        <i class="fa-solid fa-lock" style="color: var(--accent-gold);"></i>
+        <h2 style="color: var(--accent-gold);">MÃ PIN CẤP 2</h2>
+        <p>Nhập mã PIN 6 số của Admin để mở khóa hệ thống</p>
+      </div>
+
+      <form id="adminPinForm">
+        <div class="form-group">
+          <input type="password" id="inpAdminPin" class="form-input pin-input" maxlength="6" placeholder="••••••" autofocus required autocomplete="off">
+        </div>
+        <button type="submit" id="btnVerifyPin" class="btn-cyber" style="background: var(--accent-gold);">
+          <i class="fa-solid fa-unlock"></i> Mở khóa Dashboard
+        </button>
+        <button type="button" id="btnLogoutFromPin" class="btn-cyber btn-secondary" style="margin-top: 10px;">
+          Đăng xuất
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= GIAO DIỆN QUẢN TRỊ ADMIN (CHÍNH THỨC) ================= -->
+  <div id="adminDashboard" class="admin-container hidden">
+
+    <!-- Header -->
+    <header class="admin-header">
+      <div class="admin-brand">
+        <span class="brand-badge">ADMIN CORE</span>
+        <div class="brand-title">KAITO DASHBOARD</div>
+      </div>
+      <div class="admin-header-actions">
+        <div class="admin-user-pill">
+          <span class="online-dot"></span>
+          <span id="lblAdminName">admin</span>
+        </div>
+        <button id="btnRefreshData" class="btn-small" title="Làm mới dữ liệu">
+          <i class="fa-solid fa-rotate"></i> Làm mới
+        </button>
+        <button id="btnAdminLogout" class="btn-small" style="color: var(--accent-red); border-color: rgba(255, 51, 102, 0.4);" title="Đăng xuất">
+          <i class="fa-solid fa-right-from-bracket"></i> Thoát
+        </button>
+      </div>
+    </header>
+
+    <!-- Thống kê tổng quan -->
+    <section class="stats-grid">
+      <div class="stat-card c-cyan">
+        <div class="stat-label">Tổng thành viên</div>
+        <div class="stat-value" id="statTotalUsers">0</div>
+        <div class="stat-desc">Tài khoản trong hệ thống</div>
+      </div>
+      <div class="stat-card c-gold">
+        <div class="stat-label">Tổng ca làm việc</div>
+        <div class="stat-value" id="statTotalLogs">0</div>
+        <div class="stat-desc">Đã ghi nhận trên Database</div>
+      </div>
+      <div class="stat-card c-green">
+        <div class="stat-label">Tổng giờ cày (Tháng này)</div>
+        <div class="stat-value" id="statMonthHours">0<small style="font-size: 1rem;">h</small></div>
+        <div class="stat-desc" id="statMonthSalary">0 ₫</div>
+      </div>
+      <div class="stat-card c-red">
+        <div class="stat-label">Trạng thái Database</div>
+        <div class="stat-value" style="font-size: 1.4rem; color: var(--accent-green);"><i class="fa-solid fa-circle-check"></i> LIVE</div>
+        <div class="stat-desc">Firebase Firestore connected</div>
+      </div>
+    </section>
+
+    <!-- Tabs Navigation -->
+    <nav class="admin-tabs">
+      <button class="admin-tab-btn active" data-tab="tabUsers">
+        <i class="fa-solid fa-users"></i> Quản lý Thành viên
+      </button>
+      <button class="admin-tab-btn" data-tab="tabRescue">
+        <i class="fa-solid fa-life-ring"></i> Cứu hộ & Chuyển UID
+      </button>
+      <button class="admin-tab-btn" data-tab="tabCleanup">
+        <i class="fa-solid fa-database"></i> Dọn dẹp & Lưu trữ Database
+      </button>
+    </nav>
+
+    <!-- TAB 1: QUẢN LÝ USERS & BẢNG XẾP HẠNG -->
+    <div id="tabUsers" class="tab-content active">
+      <div class="card-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+          <h3 class="panel-title" style="margin: 0;"><i class="fa-solid fa-users"></i> Danh sách Thành viên & BXH</h3>
+          <div style="display: flex; gap: 10px;">
+            <input type="text" id="inpSearchUser" class="form-input" placeholder="Tìm theo tên hoặc UID..." style="padding: 8px 14px; width: 220px; font-size: 0.85rem;">
+            <button id="btnExportUsersCSV" class="btn-small">
+              <i class="fa-solid fa-file-csv"></i> Xuất CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Thành viên</th>
+                <th>UID Tài khoản</th>
+                <th>Giờ tháng này</th>
+                <th>Thu nhập tháng</th>
+                <th>Lần cuối hoạt động</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="tblUsersBody">
+              <tr>
+                <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                  <i class="fa-solid fa-spinner fa-spin"></i> Đang tải danh sách người dùng...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CỨU HỘ & CHUYỂN DỮ LIỆU UID -->
+    <div id="tabRescue" class="tab-content">
+      <div class="card-panel">
+        <h3 class="panel-title"><i class="fa-solid fa-life-ring"></i> Trung tâm Cứu hộ Dữ liệu (Chuyển đổi UID)</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
+          Khi nhân viên quên mật khẩu hoặc tạo tài khoản mới: Nhập <b>UID tài khoản cũ</b> và <b>UID tài khoản mới</b> để chuyển toàn bộ ca làm việc và chi tiêu sang tài khoản mới.
+        </p>
+
+        <div class="rescue-grid">
+          <div class="form-group">
+            <label style="color: var(--accent-red);"><i class="fa-solid fa-id-badge"></i> 1. UID Tài khoản cũ (Cần chuyển đi)</label>
+            <input type="text" id="inpRescueOldUid" class="form-input" placeholder="Ví dụ: YpVDNW64aBcD9..." autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label style="color: var(--accent-green);"><i class="fa-solid fa-id-badge"></i> 2. UID Tài khoản mới (Nhận data)</label>
+            <input type="text" id="inpRescueNewUid" class="form-input" placeholder="Ví dụ: K9zLmPq12XyZ..." autocomplete="off">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+          <button id="btnScanRescue" class="btn-small" style="background: var(--card-bg); border-color: var(--accent-cyan); color: var(--accent-cyan);">
+            <i class="fa-solid fa-magnifying-glass"></i> Quét kiểm tra dữ liệu
+          </button>
+          <button id="btnExecuteRescue" class="btn-small" style="background: var(--accent-cyan); color: #000; font-weight: 800;" disabled>
+            <i class="fa-solid fa-bolt"></i> Bắt đầu chuyển dữ liệu sang UID mới
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label>Nhật ký xử lý (Terminal Log):</label>
+          <div id="rescueTerminal" class="log-terminal">Sẵn sàng. Nhập UID và bấm "Quét kiểm tra dữ liệu"...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: DỌN DẸP & LƯU TRỮ DATABASE -->
+    <div id="tabCleanup" class="tab-content">
+      <div class="card-panel">
+        <h3 class="panel-title"><i class="fa-solid fa-database"></i> Dọn dẹp & Tối ưu Dung lượng Database</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
+          Dữ liệu ca làm việc qua nhiều tháng/năm có thể làm phình to Firestore. Bạn có thể xuất lưu trữ ra file Excel/CSV rồi dọn dẹp các tháng cũ.
+        </p>
+
+        <div style="background: var(--card-bg); padding: 20px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 20px;">
+          <div style="font-weight: 800; margin-bottom: 12px; text-transform: uppercase; font-size: 0.85rem; color: var(--accent-gold);">
+            <i class="fa-solid fa-filter"></i> Lọc dữ liệu theo tháng:
+          </div>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+            <select id="selCleanupYear" class="form-input" style="width: 140px;"></select>
+            <select id="selCleanupMonth" class="form-input" style="width: 140px;"></select>
+            <button id="btnCountMonthLogs" class="btn-small"><i class="fa-solid fa-calculator"></i> Đếm số lượng ca</button>
+            <button id="btnExportMonthLogs" class="btn-small" style="color: var(--accent-green); border-color: var(--accent-green);"><i class="fa-solid fa-download"></i> Xuất CSV tháng này</button>
+            <button id="btnDeleteMonthLogs" class="btn-small" style="color: var(--accent-red); border-color: var(--accent-red);"><i class="fa-solid fa-trash"></i> Xóa dữ liệu tháng này</button>
+          </div>
+          <div id="cleanupStatusTxt" style="margin-top: 12px; font-size: 0.88rem; color: var(--accent-cyan); font-family: var(--font-mono);"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="adminToastContainer" class="admin-toast-container"></div>
+
+  <!-- Main Admin Logic -->
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
