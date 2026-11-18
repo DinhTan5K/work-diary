@@ -49,7 +49,7 @@ export function initSettings() {
       const inpAppName = $("#inpAppName"); if(inpAppName) inpAppName.value = state.APP_NAME;
       const inpTargetHours = $("#inpTargetHours"); if(inpTargetHours) inpTargetHours.value = state.TARGET_HOURS;
       const inpTargetDays = $("#inpTargetDays"); if(inpTargetDays) inpTargetDays.value = state.TARGET_DAYS;
-      const chkShowSprites = $("#chkShowSprites"); if(chkShowSprites) chkShowSprites.checked = localStorage.getItem('kaito_show_sprites') !== 'false';
+      const chkShowSprites = $("#chkShowSprites"); if(chkShowSprites) chkShowSprites.checked = localStorage.getItem('kaito_show_sprites') === 'true';
       
       const saved = localStorage.getItem('kaito_theme') || 'default';
       document.querySelectorAll(".theme-dot").forEach(d => {
@@ -90,7 +90,7 @@ export function initSettings() {
       
       const chkShowSprites = $("#chkShowSprites");
       if (chkShowSprites) {
-        const wasShowing = localStorage.getItem('kaito_show_sprites') !== 'false';
+        const wasShowing = localStorage.getItem('kaito_show_sprites') === 'true';
         const isShowing = chkShowSprites.checked;
         localStorage.setItem('kaito_show_sprites', isShowing);
         if (wasShowing !== isShowing) {

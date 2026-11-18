@@ -197,64 +197,82 @@ window.toggleAchievements = function() {
   }
 };
 
-export async function loadLeaderboard() {
+let lastLeaderboardFetch = 0;
+let cachedUsers = null;
+
+function renderLeaderboardList(users, listEl) {
+  listEl.innerHTML = "";
+  if (!users || users.length === 0) {
+    listEl.innerHTML = `<div class="rank-empty"><i class="fa-solid fa-ghost"></i> Tháng này chưa có ai cày cuốc cả</div>`;
+    return;
+  }
+  
+  users.forEach((u, index) => {
+    const pos = index + 1;
+    let posClass = pos <= 3 ? "top-" + pos : "";
+    
+    let title = "";
+    let titleIcon = "";
+    if (pos === 1) { title = "NÔ LỆ TƯ BẢN"; titleIcon = "fa-solid fa-hand-fist"; }
+    else if (pos === 2) { title = "CẦN TIỀN HƠN TÌNH"; titleIcon = "fa-solid fa-fire"; }
+    else if (pos === 3) { title = "THUA MỖI TRÂU CÀY"; titleIcon = "fa-solid fa-fire"; }
+    else { title = "ĐỦ MUA TRÀ SỮA"; titleIcon = "fa-solid fa-seedling"; }
+    
+    const isMe = (auth.currentUser && u.uid === auth.currentUser.uid);
+    
+    const div = document.createElement("div");
+    div.className = `rank-card ${posClass} ${isMe ? "rank-me" : ""}`;
+    div.style.animationDelay = `${Math.min(index * 0.04, 0.4)}s`;
+    div.innerHTML = `
+      <div class="rank-pos-box ${posClass}">
+        <span class="rank-hash">#</span>
+        <span class="rank-num">${pos}</span>
+      </div>
+      <div class="rank-detail">
+        <div class="rank-name-row">
+          <span class="rank-username">${u.displayName || "Ẩn danh"}</span>
+          ${isMe ? `<span class="rank-you-tag">YOU</span>` : ""}
+        </div>
+        <span class="rank-badge"><i class="${titleIcon}"></i> ${title}</span>
+      </div>
+    `;
+    listEl.appendChild(div);
+  });
+}
+
+export async function loadLeaderboard(force = false) {
   const listEl = document.getElementById("leaderboardList");
   if (!listEl) return;
-  listEl.innerHTML = `<div class="rank-empty"><i class="fa-solid fa-spinner fa-spin"></i> ĐANG TẢI...</div>`;
+  
+  const now = Date.now();
+  if (!force && cachedUsers && (now - lastLeaderboardFetch < 30000)) {
+    renderLeaderboardList(cachedUsers, listEl);
+    return;
+  }
+  
+  if (!cachedUsers) {
+    listEl.innerHTML = `<div class="rank-empty"><i class="fa-solid fa-spinner fa-spin"></i> ĐANG TẢI...</div>`;
+  }
   
   try {
     const snap = await getDocs(collection(db, "users"));
     let users = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
     
-    const now = new Date();
-    const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const nowDate = new Date();
+    const currentMonthKey = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}`;
     
     // Filter users who have synced this month and have > 0 hours
     users = users.filter(u => u.lastUpdatedMonth === currentMonthKey && (u.totalHours || 0) > 0);
-    
     users.sort((a, b) => (b.totalHours || 0) - (a.totalHours || 0));
     
-    listEl.innerHTML = "";
-    
-    if (users.length === 0) {
-      listEl.innerHTML = `<div class="rank-empty"><i class="fa-solid fa-ghost"></i> Tháng này chưa có ai cày cuốc cả</div>`;
-      return;
-    }
-    
-    users.forEach((u, index) => {
-      const pos = index + 1;
-      let posClass = pos <= 3 ? "top-" + pos : "";
-      
-      let title = "";
-      let titleIcon = "";
-      if (pos === 1) { title = "NÔ LỆ TƯ BẢN"; titleIcon = "fa-solid fa-hand-fist"; }
-      else if (pos == 2 ) {title = "CẦN TIỀN HƠN TÌNH"; titleIcon = "fa-solid fa-fire";}
-      else if (pos == 3) { title = "THUA MỖI TRÂU CÀY"; titleIcon = "fa-solid fa-fire"; }
-      else { title = "ĐỦ MUA TRÀ SỮA"; titleIcon = "fa-solid fa-seedling"; }
-      
-      const isMe = (auth.currentUser && u.uid === auth.currentUser.uid);
-      
-      const div = document.createElement("div");
-      div.className = `rank-card ${posClass} ${isMe ? "rank-me" : ""}`;
-      div.style.animationDelay = `${index * 0.06}s`;
-      div.innerHTML = `
-        <div class="rank-pos-box ${posClass}">
-          <span class="rank-hash">#</span>
-          <span class="rank-num">${pos}</span>
-        </div>
-        <div class="rank-detail">
-          <div class="rank-name-row">
-            <span class="rank-username">${u.displayName || "Ẩn danh"}</span>
-            ${isMe ? `<span class="rank-you-tag">YOU</span>` : ""}
-          </div>
-          <span class="rank-badge"><i class="${titleIcon}"></i> ${title}</span>
-        </div>
-      `;
-      listEl.appendChild(div);
-    });
+    cachedUsers = users;
+    lastLeaderboardFetch = now;
+    renderLeaderboardList(users, listEl);
     
   } catch(err) {
     console.error(err);
-    listEl.innerHTML = `<div class="rank-empty"><i class="fa-solid fa-triangle-exclamation"></i> Lỗi tải bảng xếp hạng!</div>`;
+    if (!cachedUsers) {
+      listEl.innerHTML = `<div class="rank-empty"><i class="fa-solid fa-triangle-exclamation"></i> Lỗi tải bảng xếp hạng!</div>`;
+    }
   }
 }

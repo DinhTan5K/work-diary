@@ -3,7 +3,7 @@
 // =============================================
 
 // BƯỚC 1: Đổi cái này thành v để nó bắt đầu reset lại toàn bộ
-const CACHE_VERSION = 'v2.1.10'; 
+const CACHE_VERSION = 'v2.2.0'; 
 const LOGO_CACHE = 'logo-cache-v1';
 
 const APP_FILES = [
@@ -13,11 +13,16 @@ const APP_FILES = [
   './app.js',
   './brendan.js',
   './firebase.js',
+  './js/achievements.js',
+  './js/auth.js',
+  './js/excelCompare.js',
+  './js/expenses.js',
+  './js/settings.js',
+  './js/store.js',
+  './js/ui.js',
+  './js/utils.js',
+  './js/workLogs.js',
   './img/logo.png',
-  './img/brendan.png',
-  './img/brendan2.png',
-  './img/brendan3.png',
-  './img/new1.png',
   './manifest.json'
 ];
 
@@ -111,20 +116,19 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // 2. CHIẾN LƯỢC TỐI THƯỢNG: ÉP LẤY TỪ SERVER TRỰC TIẾP
+  // 2. CHIẾN LƯỢC STALE-WHILE-REVALIDATE: Mở app siêu tốc từ Cache + Âm thầm cập nhật mới
   if (e.request.mode === 'navigate' || url.origin === location.origin) {
     e.respondWith(
-      // Thêm { cache: 'no-store' } để vượt mặt HTTP Cache của Safari/Chrome
-      fetch(e.request.url, { cache: 'no-store' }).then(networkResponse => {
-        if (networkResponse && networkResponse.ok && e.request.method === 'GET') {
-          const clone = networkResponse.clone();
-          caches.open(CACHE_VERSION).then(cache => cache.put(e.request, clone));
-        }
-        return networkResponse;
-      }).catch(() => {
-        // Chỉ khi nào mất mạng hoàn toàn (Offiline) mới lôi trong cache ra xài
-        return caches.match(e.request);
-      }) 
+      caches.match(e.request).then(cached => {
+        const fetchPromise = fetch(e.request).then(networkResponse => {
+          if (networkResponse && networkResponse.ok && e.request.method === 'GET') {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_VERSION).then(cache => cache.put(e.request, clone));
+          }
+          return networkResponse;
+        }).catch(() => {});
+        return cached || fetchPromise;
+      })
     );
     return;
   }
