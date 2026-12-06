@@ -1985,18 +1985,16 @@ body.theme-amoled .cal-badge {
   display: none;
 }
 
-html.chat-mode,
 html.chat-mode body {
-  height: 100%;
-  overflow: hidden;
+  min-height: 0;
   padding-bottom: 0 !important;
-  overscroll-behavior: none;
+  overscroll-behavior-y: none;
 }
 
 #mainApp.chat-active {
   display: flex !important;
   flex-direction: column;
-  height: var(--chat-vh, 100dvh);
+  height: 100dvh;
   padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
@@ -2027,18 +2025,6 @@ html.chat-mode body {
 
 .chat-container * {
   -webkit-text-stroke: 0px;
-}
-
-html.chat-keyboard-open .tabs-nav {
-  display: none !important;
-}
-
-html.chat-keyboard-open #mainApp.chat-active {
-  padding-bottom: 8px !important;
-}
-
-html.chat-keyboard-open #mainApp.chat-active .header-panel {
-  display: none;
 }
 
 .chat-header {

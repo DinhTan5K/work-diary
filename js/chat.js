@@ -390,32 +390,16 @@ export function stopChatListener() {
   updateUnreadBadge();
 }
 
-function syncViewportHeight() {
-  const vv = window.visualViewport;
-  const h = vv ? vv.height : window.innerHeight;
-  document.documentElement.style.setProperty("--chat-vh", `${h}px`);
-
-  const isKeyboardOpen = Boolean(vv && window.innerHeight - vv.height > 120);
-  document.documentElement.classList.toggle("chat-keyboard-open", isKeyboardOpen);
-
-  if (isKeyboardOpen) {
-    window.scrollTo(0, 0);
-    scrollToBottom(true);
-  }
-}
-
 export function onChatTabOpen() {
   document.documentElement.classList.add("chat-mode");
   const mainApp = $("#mainApp");
   if (mainApp) mainApp.classList.add("chat-active");
-  syncViewportHeight();
   markChatAsSeen();
   scrollToBottom(true);
 }
 
 export function onChatTabClose() {
-  document.documentElement.classList.remove("chat-mode", "chat-keyboard-open");
-  document.documentElement.style.removeProperty("--chat-vh");
+  document.documentElement.classList.remove("chat-mode");
   const mainApp = $("#mainApp");
   if (mainApp) mainApp.classList.remove("chat-active");
 }
@@ -424,29 +408,12 @@ export function initChatUI() {
   const input = $("#inpChatMessage");
   const sendBtn = $("#btnSendChat");
 
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", () => {
-      if (isChatTabActive()) syncViewportHeight();
-    });
-    window.visualViewport.addEventListener("scroll", () => {
-      if (isChatTabActive()) window.scrollTo(0, 0);
-    });
-  }
-
   if (input) {
     input.addEventListener("input", () => autoResizeInput(input));
     input.addEventListener("focus", () => {
       if (isChatTabActive()) {
-        setTimeout(() => {
-          syncViewportHeight();
-          scrollToBottom(true);
-        }, 120);
+        setTimeout(() => scrollToBottom(true), 250);
       }
-    });
-    input.addEventListener("blur", () => {
-      setTimeout(() => {
-        if (isChatTabActive()) syncViewportHeight();
-      }, 120);
     });
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
