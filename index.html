@@ -134,8 +134,11 @@
         <i class="fa-solid fa-book"></i>
         <span class="tab-label"></span>
       </button>
-      <button class="tab-btn" data-target="tab-expense">
-        <i class="fa-solid fa-wallet"></i>
+      <button class="tab-btn" data-target="tab-chat">
+        <span class="tab-icon-wrap">
+          <i class="fa-solid fa-comments"></i>
+          <span id="chatUnreadBadge" class="chat-unread-badge hidden"></span>
+        </span>
         <span class="tab-label"></span>
       </button>
     </nav>
@@ -275,54 +278,33 @@
 
     </div>
 
-    <div id="tab-expense" class="tab-content">
-      <div class="expense-header">
-        <h3>Theo dõi Chi tiêu</h3>
-        <div class="expense-salary-display">
-          <span class="expense-salary-label">Lương tháng:</span>
-          <span class="expense-salary-value" id="expenseSalaryValue">0₫</span>
+    <!-- TAB PHÒNG CHAT -->
+    <div id="tab-chat" class="tab-content">
+      <div class="chat-container">
+        <div class="chat-header">
+          <div class="chat-header-title">
+            <i class="fa-solid fa-comments"></i>
+            <h3>Phòng Chat Chung</h3>
+          </div>
+          <span id="chatMessageCount" class="chat-count-pill">Đang tải...</span>
+        </div>
+
+        <div id="chatMessagesList" class="chat-messages-list">
+          <!-- Tin nhắn sẽ được render bằng JS -->
+        </div>
+
+        <div class="chat-input-bar">
+          <textarea id="inpChatMessage" class="chat-input" rows="1" maxlength="500" placeholder="Nhắn gì đó cho anh em..."></textarea>
+          <button id="btnSendChat" type="button" class="chat-send-btn" title="Gửi tin nhắn">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
         </div>
       </div>
-
-      <div class="expense-table-wrapper" id="expenseTableWrapper">
-        <table class="expense-table" id="expenseTable">
-          <thead>
-            <tr>
-              <th class="exp-col-stt">#</th>
-              <th class="exp-col-name">Chi tiêu</th>
-              <th class="exp-col-amount">Số tiền</th>
-              <th class="exp-col-balance">Số dư</th>
-              <th class="exp-col-action"></th>
-            </tr>
-          </thead>
-          <tbody id="expenseTableBody">
-            <!-- Expense rows will be rendered here -->
-          </tbody>
-        </table>
-      </div>
-
-      <div class="expense-empty" id="expenseEmpty" style="display:none;">
-        <span class="empty-icon"><i class="fa-solid fa-money-bill-wave"></i></span>
-        <p>Chưa có khoản chi tiêu nào</p>
-        <small>Nhấn nút + để thêm chi tiêu mới</small>
-      </div>
-
-      <div class="expense-footer" id="expenseFooter">
-        <div class="expense-total-row">
-          <span><i class="fa-solid fa-money-bill-wave" style="margin-right: 6px;"></i>Tổng chi tiêu:</span>
-          <span id="expenseTotalSpent" class="expense-total-value">0₫</span>
-        </div>
-        <div class="expense-total-row">
-          <span><i class="fa-solid fa-money-bill-wave" style="margin-right: 6px;"></i>Số dư còn lại :</span>
-          <span id="expenseTotalBalance" class="expense-total-value">0₫</span>
-        </div>
-      </div>
-  </div>
+    </div>
 
   </div>
 
   <button id="fab" class="fab-main"><i class="fa-solid fa-plus"></i></button>
-  <button id="fab-expense" class="fab-main" style="display: none;"><i class="fa-solid fa-plus"></i></button>
 
   <!-- === CUSTOM DIALOG (Confirm / Prompt) === -->
   <div id="customDialog" class="modal-backdrop hidden" style="z-index: 300;">
@@ -394,30 +376,6 @@
       <div class="modal-footer">
         <button id="btnCancel" class="btn-ghost">Hủy</button>
         <button id="btnSave" class="btn-primary">Lưu lại</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- === EXPENSE MODAL === -->
-  <div id="expenseModal" class="modal-backdrop hidden">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 id="expenseModalTitle">Thêm chi tiêu</h3>
-        <button id="btnCloseExpense" class="btn-close"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="modal-body">
-        <div class="field-group full">
-          <label>Mục chi tiêu</label>
-          <input type="text" id="inpExpenseName" placeholder="VD: Tiền trọ, Ăn uống...">
-        </div>
-        <div class="field-group full">
-          <label>Số tiền (VNĐ)</label>
-          <input type="text" inputmode="numeric" id="inpExpenseAmount" placeholder="500.000">
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button id="btnCancelExpense" class="btn-ghost">Hủy</button>
-        <button id="btnSaveExpense" class="btn-primary">Lưu chi tiêu</button>
       </div>
     </div>
   </div>

@@ -2,6 +2,7 @@ import { $ } from "./utils.js";
 import { state } from "./store.js";
 import { render } from "./workLogs.js";
 import { applyCustomSettings } from "./settings.js";
+import { onChatTabOpen } from "./chat.js";
 
 const btnPrivacyList = document.querySelectorAll(".btn-toggle-privacy");
 
@@ -66,12 +67,11 @@ export function initUI() {
       const target = btn.getAttribute("data-target");
       document.getElementById(target).classList.add("active");
       
-      if (target === "tab-expense") {
+      if (target === "tab-chat") {
         $("#fab").style.display = "none";
-        $("#fab-expense").style.display = "flex";
+        onChatTabOpen();
       } else {
         $("#fab").style.display = "flex";
-        $("#fab-expense").style.display = "none";
       }
     };
   });

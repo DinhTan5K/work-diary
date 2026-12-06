@@ -3,7 +3,7 @@
 // =============================================
 
 // BƯỚC 1: Đổi cái này thành v để nó bắt đầu reset lại toàn bộ
-const CACHE_VERSION = 'v2.2.0'; 
+const CACHE_VERSION = 'v2.3.0'; 
 const LOGO_CACHE = 'logo-cache-v1';
 
 const APP_FILES = [
@@ -15,8 +15,8 @@ const APP_FILES = [
   './firebase.js',
   './js/achievements.js',
   './js/auth.js',
+  './js/chat.js',
   './js/excelCompare.js',
-  './js/expenses.js',
   './js/settings.js',
   './js/store.js',
   './js/ui.js',

@@ -2,7 +2,6 @@ import { db, auth } from "../firebase.js";
 import { collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 import { state, COL } from "./store.js";
 import { $, fmtMoney, getDayName, showToast, animateValue } from "./utils.js";
-import { renderExpenses } from "./expenses.js";
 import { checkAchievements } from "./achievements.js";
 import { toggleModal } from "./ui.js";
 
@@ -376,7 +375,6 @@ async function renderUI() {
     if (headerStreakContainer) headerStreakContainer.innerHTML = "";
   }
 
-  renderExpenses();
   checkAchievements(filteredLogs, mMoney);
 
   if (state.isMoneyVisible) {

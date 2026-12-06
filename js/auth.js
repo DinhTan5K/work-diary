@@ -2,7 +2,7 @@ import { auth } from "../firebase.js";
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 import { $, showToast } from "./utils.js";
 import { render } from "./workLogs.js";
-import { renderExpenses } from "./expenses.js";
+import { startChatListener, stopChatListener } from "./chat.js";
 
 const authScreen = $("#authScreen");
 const mainApp = $("#mainApp");
@@ -90,8 +90,9 @@ export function initAuth() {
       const lblUserRole = $("#lblUserRole");
       if (lblUserRole) lblUserRole.innerText = "KIN";
       render();
-      renderExpenses();
+      startChatListener();
     } else {
+      stopChatListener();
       if (authScreen) authScreen.style.display = "flex";
       if (mainApp) mainApp.style.display = "none";
       if (authForm) authForm.reset();

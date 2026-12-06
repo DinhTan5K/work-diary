@@ -29,4 +29,4 @@ export const state = {
 
 export const COL = collection(db, "work_logs");
 export const SCH_COL = collection(db, "work_schedule");
-export const EXP_COL = collection(db, "work_schedule"); // Reverted to work_schedule for permissions and existing data
+export const CHAT_COL = collection(db, "chat_messages");
