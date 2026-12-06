@@ -406,7 +406,7 @@ function applyChatViewport() {
   const vv = window.visualViewport;
   const currentWidth = vv ? Math.round(vv.width) : window.innerWidth;
   const currentHeight = vv ? Math.round(vv.height) : window.innerHeight;
-  const offsetTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+  const offsetTop = vv ? Math.round(vv.offsetTop) : 0;
 
   if (Math.abs(currentWidth - lastViewportWidth) > 30) {
     lastViewportWidth = currentWidth;
@@ -420,11 +420,12 @@ function applyChatViewport() {
   const root = document.documentElement;
 
   if (isMobile) {
-    root.style.setProperty("--chat-top", `${offsetTop}px`);
     root.style.setProperty("--chat-height", `${currentHeight}px`);
     root.classList.toggle("chat-kb-open", isKeyboardOpen);
+    if (offsetTop > 0 || window.scrollY > 0) {
+      window.scrollTo(0, 0);
+    }
   } else {
-    root.style.removeProperty("--chat-top");
     root.style.removeProperty("--chat-height");
     root.classList.remove("chat-kb-open");
   }
@@ -463,7 +464,6 @@ export function onChatTabClose() {
   clearTimeout(blurSyncTimer);
   const root = document.documentElement;
   root.classList.remove("chat-mode", "chat-kb-open");
-  root.style.removeProperty("--chat-top");
   root.style.removeProperty("--chat-height");
   const mainApp = $("#mainApp");
   if (mainApp) mainApp.classList.remove("chat-active");
@@ -473,12 +473,25 @@ export function initChatUI() {
   const input = $("#inpChatMessage");
   const sendBtn = $("#btnSendChat");
   const chatHeader = document.querySelector("#tab-chat .chat-header");
+  const chatInputBar = document.querySelector("#tab-chat .chat-input-bar");
 
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", scheduleViewportSync);
     window.visualViewport.addEventListener("scroll", scheduleViewportSync);
   }
   window.addEventListener("resize", scheduleViewportSync);
+
+  // Prevent iOS Safari rubber-band scrolling when dragging header or input bar
+  [chatHeader, chatInputBar].forEach((el) => {
+    if (!el) return;
+    el.addEventListener(
+      "touchmove",
+      (e) => {
+        if (e.target !== input) e.preventDefault();
+      },
+      { passive: false }
+    );
+  });
 
   if (chatHeader && input) {
     chatHeader.addEventListener("click", () => {
@@ -492,20 +505,17 @@ export function initChatUI() {
       clearTimeout(blurSyncTimer);
       scheduleViewportSync();
       setTimeout(() => {
-        scheduleViewportSync();
+        applyChatViewport();
         scrollToBottom(true);
-      }, 280);
+      }, 300);
     });
     input.addEventListener("blur", () => {
       clearTimeout(blurSyncTimer);
       blurSyncTimer = setTimeout(() => {
         if (!isChatTabActive() || document.activeElement === input) return;
         applyChatViewport();
-        if (!document.documentElement.classList.contains("chat-kb-open") && window.scrollY > 0) {
-          window.scrollTo(0, 0);
-          scheduleViewportSync();
-        }
-      }, 320);
+        window.scrollTo(0, 0);
+      }, 300);
     });
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {

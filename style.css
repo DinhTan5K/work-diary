@@ -2463,19 +2463,35 @@ body.theme-amoled .chat-send-btn {
 }
 
 @media (max-width: 600px) {
+  html.chat-mode {
+    height: var(--chat-height, 100dvh);
+    overflow: hidden;
+  }
+  html.chat-mode body {
+    position: relative;
+    height: var(--chat-height, 100dvh);
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: 0 !important;
+    overscroll-behavior: none;
+  }
   #mainApp.chat-active {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    margin: 0 !important;
     padding: 0 !important;
-    height: auto;
+    overflow: hidden;
   }
   #mainApp.chat-active .header-panel {
-    display: none;
+    display: none !important;
   }
   #mainApp.chat-active #tab-chat.tab-content.active {
-    position: fixed;
-    left: 0;
-    right: 0;
-    top: var(--chat-top, 0px);
-    height: var(--chat-height, 100dvh);
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 140;
     display: flex;
     flex-direction: column;
@@ -2489,7 +2505,7 @@ body.theme-amoled .chat-send-btn {
     display: none !important;
   }
   html.chat-kb-open #mainApp.chat-active #tab-chat.tab-content.active {
-    padding-top: 8px;
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
     padding-bottom: 8px;
   }
   body.theme-ocean #mainApp.chat-active #tab-chat.tab-content.active {
