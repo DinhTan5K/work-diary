@@ -21,6 +21,10 @@ let unsubscribeChat = null;
 let isSending = false;
 let hasPermissionError = false;
 let initialLoadDone = false;
+let baseViewportHeight = window.innerHeight;
+let lastViewportWidth = window.innerWidth;
+let viewportRafId = null;
+let blurSyncTimer = null;
 
 const AVATAR_COLORS = [
   "#FF6B6B",
@@ -308,6 +312,7 @@ async function sendMessage() {
   }
 
   const senderName = user.displayName || (user.email ? user.email.split("@")[0] : "Ẩn danh");
+  const wasFocused = document.activeElement === input;
 
   isSending = true;
   if (sendBtn) sendBtn.disabled = true;
@@ -333,7 +338,7 @@ async function sendMessage() {
   } finally {
     isSending = false;
     if (sendBtn) sendBtn.disabled = false;
-    input.focus();
+    if (wasFocused) input.focus();
   }
 }
 
@@ -390,16 +395,76 @@ export function stopChatListener() {
   updateUnreadBadge();
 }
 
+function isMobileViewport() {
+  return window.innerWidth <= 600;
+}
+
+function applyChatViewport() {
+  viewportRafId = null;
+  if (!isChatTabActive()) return;
+
+  const vv = window.visualViewport;
+  const currentWidth = vv ? Math.round(vv.width) : window.innerWidth;
+  const currentHeight = vv ? Math.round(vv.height) : window.innerHeight;
+  const offsetTop = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+
+  if (Math.abs(currentWidth - lastViewportWidth) > 30) {
+    lastViewportWidth = currentWidth;
+    baseViewportHeight = currentHeight;
+  } else if (currentHeight > baseViewportHeight) {
+    baseViewportHeight = currentHeight;
+  }
+
+  const isMobile = isMobileViewport();
+  const isKeyboardOpen = isMobile && (baseViewportHeight - currentHeight > 100);
+  const root = document.documentElement;
+
+  if (isMobile) {
+    root.style.setProperty("--chat-top", `${offsetTop}px`);
+    root.style.setProperty("--chat-height", `${currentHeight}px`);
+    root.classList.toggle("chat-kb-open", isKeyboardOpen);
+  } else {
+    root.style.removeProperty("--chat-top");
+    root.style.removeProperty("--chat-height");
+    root.classList.remove("chat-kb-open");
+  }
+
+  if (isKeyboardOpen) {
+    scrollToBottom(true);
+  }
+}
+
+function scheduleViewportSync() {
+  if (!isChatTabActive()) return;
+  if (viewportRafId !== null) return;
+  viewportRafId = requestAnimationFrame(applyChatViewport);
+}
+
 export function onChatTabOpen() {
+  window.scrollTo(0, 0);
+  const vv = window.visualViewport;
+  lastViewportWidth = vv ? Math.round(vv.width) : window.innerWidth;
+  baseViewportHeight = vv ? Math.round(vv.height) : window.innerHeight;
+
   document.documentElement.classList.add("chat-mode");
   const mainApp = $("#mainApp");
   if (mainApp) mainApp.classList.add("chat-active");
+
+  applyChatViewport();
   markChatAsSeen();
   scrollToBottom(true);
 }
 
 export function onChatTabClose() {
-  document.documentElement.classList.remove("chat-mode");
+  if (viewportRafId !== null) {
+    cancelAnimationFrame(viewportRafId);
+    viewportRafId = null;
+  }
+  clearTimeout(blurSyncTimer);
+  const root = document.documentElement;
+  root.classList.remove("chat-mode", "chat-kb-open");
+  root.style.removeProperty("--chat-top");
+  root.style.removeProperty("--chat-height");
   const mainApp = $("#mainApp");
   if (mainApp) mainApp.classList.remove("chat-active");
 }
@@ -407,13 +472,40 @@ export function onChatTabClose() {
 export function initChatUI() {
   const input = $("#inpChatMessage");
   const sendBtn = $("#btnSendChat");
+  const chatHeader = document.querySelector("#tab-chat .chat-header");
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", scheduleViewportSync);
+    window.visualViewport.addEventListener("scroll", scheduleViewportSync);
+  }
+  window.addEventListener("resize", scheduleViewportSync);
+
+  if (chatHeader && input) {
+    chatHeader.addEventListener("click", () => {
+      if (document.activeElement === input) input.blur();
+    });
+  }
 
   if (input) {
     input.addEventListener("input", () => autoResizeInput(input));
     input.addEventListener("focus", () => {
-      if (isChatTabActive()) {
-        setTimeout(() => scrollToBottom(true), 250);
-      }
+      clearTimeout(blurSyncTimer);
+      scheduleViewportSync();
+      setTimeout(() => {
+        scheduleViewportSync();
+        scrollToBottom(true);
+      }, 280);
+    });
+    input.addEventListener("blur", () => {
+      clearTimeout(blurSyncTimer);
+      blurSyncTimer = setTimeout(() => {
+        if (!isChatTabActive() || document.activeElement === input) return;
+        applyChatViewport();
+        if (!document.documentElement.classList.contains("chat-kb-open") && window.scrollY > 0) {
+          window.scrollTo(0, 0);
+          scheduleViewportSync();
+        }
+      }, 320);
     });
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
@@ -424,6 +516,7 @@ export function initChatUI() {
   }
 
   if (sendBtn) {
+    sendBtn.addEventListener("mousedown", (e) => e.preventDefault());
     sendBtn.onclick = () => sendMessage();
   }
 }

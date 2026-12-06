@@ -2035,6 +2035,8 @@ html.chat-mode body {
   padding: 14px 16px;
   background: var(--bento-1);
   border-bottom: 3px solid var(--border-color);
+  touch-action: none;
+  flex-shrink: 0;
 }
 
 .chat-header-title {
@@ -2073,11 +2075,11 @@ html.chat-mode body {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  touch-action: pan-y;
   padding: 14px 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  scroll-behavior: smooth;
 }
 
 .chat-empty-state {
@@ -2274,6 +2276,8 @@ html.chat-mode body {
   padding: 10px 12px;
   background: var(--card-bg);
   border-top: 3px solid var(--border-color);
+  flex-shrink: 0;
+  touch-action: none;
 }
 
 .chat-input {
@@ -2288,6 +2292,7 @@ html.chat-mode body {
   line-height: 1.35;
   max-height: 110px;
   overflow-y: auto;
+  touch-action: pan-y;
   background: var(--bg-color);
   color: var(--text-main);
   -webkit-text-stroke: 0px;
@@ -2457,25 +2462,41 @@ body.theme-amoled .chat-send-btn {
   color: #000000;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   #mainApp.chat-active {
-    padding: 10px 10px calc(66px + env(safe-area-inset-bottom, 0px)) 10px !important;
+    padding: 0 !important;
+    height: auto;
   }
   #mainApp.chat-active .header-panel {
-    margin-bottom: 10px;
-    padding: 8px 10px;
+    display: none;
   }
-  #mainApp.chat-active .header-panel .logo-img {
-    width: 36px;
-    height: 36px;
+  #mainApp.chat-active #tab-chat.tab-content.active {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: var(--chat-top, 0px);
+    height: var(--chat-height, 100dvh);
+    z-index: 140;
+    display: flex;
+    flex-direction: column;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(68px + env(safe-area-inset-bottom, 0px)) 10px;
+    background-color: var(--bg-color);
+    background-image: radial-gradient(#00000015 2px, transparent 2px);
+    background-size: 24px 24px;
+    animation: none;
   }
-  #mainApp.chat-active .header-panel .logo-text {
-    font-size: 1.05rem;
+  html.chat-kb-open .tabs-nav {
+    display: none !important;
   }
-  #mainApp.chat-active .header-panel .btn-icon {
-    width: 38px;
-    height: 38px;
-    font-size: 15px;
+  html.chat-kb-open #mainApp.chat-active #tab-chat.tab-content.active {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  body.theme-ocean #mainApp.chat-active #tab-chat.tab-content.active {
+    background-image: radial-gradient(#3296cd18 2px, transparent 2px);
+  }
+  body.theme-rose #mainApp.chat-active #tab-chat.tab-content.active {
+    background-image: radial-gradient(#AF798718 2px, transparent 2px);
   }
   .chat-header {
     padding: 10px 12px;
