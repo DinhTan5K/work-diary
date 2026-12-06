@@ -171,12 +171,25 @@ function createMessageRow(msg, showSenderHeader) {
     delBtn.className = "chat-del-btn";
     delBtn.title = "Xóa tin nhắn";
     delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
-    delBtn.onclick = () => deleteChatMessage(msg.id);
+    delBtn.onclick = (e) => {
+      e.stopPropagation();
+      deleteChatMessage(msg.id);
+    };
     bubbleWrap.appendChild(delBtn);
   }
 
   const bubble = document.createElement("div");
   bubble.className = "chat-bubble";
+
+  if (isMe) {
+    bubble.onclick = () => {
+      const wasOpen = row.classList.contains("show-actions");
+      document.querySelectorAll(".chat-msg-row.me.show-actions").forEach((el) => {
+        el.classList.remove("show-actions");
+      });
+      if (!wasOpen) row.classList.add("show-actions");
+    };
+  }
 
   const textEl = document.createElement("div");
   textEl.className = "chat-text";
@@ -370,23 +383,71 @@ export function stopChatListener() {
     unsubscribeChat();
     unsubscribeChat = null;
   }
+  onChatTabClose();
   messages = [];
   initialLoadDone = false;
   hasPermissionError = false;
   updateUnreadBadge();
 }
 
+function syncViewportHeight() {
+  const vv = window.visualViewport;
+  const h = vv ? vv.height : window.innerHeight;
+  document.documentElement.style.setProperty("--chat-vh", `${h}px`);
+
+  const isKeyboardOpen = Boolean(vv && window.innerHeight - vv.height > 120);
+  document.documentElement.classList.toggle("chat-keyboard-open", isKeyboardOpen);
+
+  if (isKeyboardOpen) {
+    window.scrollTo(0, 0);
+    scrollToBottom(true);
+  }
+}
+
 export function onChatTabOpen() {
+  document.documentElement.classList.add("chat-mode");
+  const mainApp = $("#mainApp");
+  if (mainApp) mainApp.classList.add("chat-active");
+  syncViewportHeight();
   markChatAsSeen();
   scrollToBottom(true);
+}
+
+export function onChatTabClose() {
+  document.documentElement.classList.remove("chat-mode", "chat-keyboard-open");
+  document.documentElement.style.removeProperty("--chat-vh");
+  const mainApp = $("#mainApp");
+  if (mainApp) mainApp.classList.remove("chat-active");
 }
 
 export function initChatUI() {
   const input = $("#inpChatMessage");
   const sendBtn = $("#btnSendChat");
 
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", () => {
+      if (isChatTabActive()) syncViewportHeight();
+    });
+    window.visualViewport.addEventListener("scroll", () => {
+      if (isChatTabActive()) window.scrollTo(0, 0);
+    });
+  }
+
   if (input) {
     input.addEventListener("input", () => autoResizeInput(input));
+    input.addEventListener("focus", () => {
+      if (isChatTabActive()) {
+        setTimeout(() => {
+          syncViewportHeight();
+          scrollToBottom(true);
+        }, 120);
+      }
+    });
+    input.addEventListener("blur", () => {
+      setTimeout(() => {
+        if (isChatTabActive()) syncViewportHeight();
+      }, 120);
+    });
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();

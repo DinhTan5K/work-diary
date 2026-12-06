@@ -1985,17 +1985,60 @@ body.theme-amoled .cal-badge {
   display: none;
 }
 
+html.chat-mode,
+html.chat-mode body {
+  height: 100%;
+  overflow: hidden;
+  padding-bottom: 0 !important;
+  overscroll-behavior: none;
+}
+
+#mainApp.chat-active {
+  display: flex !important;
+  flex-direction: column;
+  height: var(--chat-vh, 100dvh);
+  padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+#mainApp.chat-active .header-panel {
+  flex-shrink: 0;
+  margin-bottom: 14px;
+}
+
+#mainApp.chat-active #tab-chat.tab-content.active {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .chat-container {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - 205px);
-  min-height: 360px;
-  max-height: 760px;
+  flex: 1;
+  min-height: 0;
   background: var(--card-bg);
   border: var(--border-brutal);
   box-shadow: var(--shadow-brutal);
   border-radius: var(--radius-lg);
   overflow: hidden;
+  -webkit-text-stroke: 0px;
+}
+
+.chat-container * {
+  -webkit-text-stroke: 0px;
+}
+
+html.chat-keyboard-open .tabs-nav {
+  display: none !important;
+}
+
+html.chat-keyboard-open #mainApp.chat-active {
+  padding-bottom: 8px !important;
+}
+
+html.chat-keyboard-open #mainApp.chat-active .header-panel {
+  display: none;
 }
 
 .chat-header {
@@ -2040,7 +2083,10 @@ body.theme-amoled .cal-badge {
 
 .chat-messages-list {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 14px 12px;
   display: flex;
   flex-direction: column;
@@ -2205,24 +2251,32 @@ body.theme-amoled .cal-badge {
 }
 
 .chat-del-btn {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 1.5px solid #000000;
   background: #fee2e2;
   color: #dc2626;
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   cursor: pointer;
-  opacity: 0.65;
   transition: 0.15s ease;
   flex-shrink: 0;
 }
 
+.chat-msg-row.me.show-actions .chat-del-btn {
+  display: flex;
+}
+
+@media (hover: hover) {
+  .chat-msg-row.me:hover .chat-del-btn {
+    display: flex;
+  }
+}
+
 .chat-del-btn:hover {
-  opacity: 1;
   background: #dc2626;
   color: #ffffff;
 }
@@ -2418,16 +2472,59 @@ body.theme-amoled .chat-send-btn {
 }
 
 @media (max-width: 480px) {
-  .chat-container {
-    height: calc(100dvh - 185px);
+  #mainApp.chat-active {
+    padding: 10px 10px calc(66px + env(safe-area-inset-bottom, 0px)) 10px !important;
+  }
+  #mainApp.chat-active .header-panel {
+    margin-bottom: 10px;
+    padding: 8px 10px;
+  }
+  #mainApp.chat-active .header-panel .logo-img {
+    width: 36px;
+    height: 36px;
+  }
+  #mainApp.chat-active .header-panel .logo-text {
+    font-size: 1.05rem;
+  }
+  #mainApp.chat-active .header-panel .btn-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 15px;
+  }
+  .chat-header {
+    padding: 10px 12px;
+  }
+  .chat-header-title h3 {
+    font-size: 0.95rem;
+  }
+  .chat-count-pill {
+    font-size: 0.68rem;
+    padding: 3px 8px;
+  }
+  .chat-messages-list {
+    padding: 10px 10px;
+  }
+  .chat-avatar,
+  .chat-avatar-spacer {
+    width: 28px;
+    height: 28px;
+    font-size: 0.78rem;
   }
   .chat-msg-col {
     max-width: 82%;
   }
-  .chat-header {
-    padding: 12px 14px;
+  .chat-bubble {
+    padding: 8px 11px;
   }
-  .chat-header-title h3 {
-    font-size: 1rem;
+  .chat-input-bar {
+    padding: 8px 10px;
+  }
+  .chat-input {
+    font-size: 16px;
+    padding: 9px 11px;
+  }
+  .chat-send-btn {
+    width: 40px;
+    height: 40px;
   }
 }

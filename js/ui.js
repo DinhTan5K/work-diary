@@ -2,7 +2,7 @@ import { $ } from "./utils.js";
 import { state } from "./store.js";
 import { render } from "./workLogs.js";
 import { applyCustomSettings } from "./settings.js";
-import { onChatTabOpen } from "./chat.js";
+import { onChatTabOpen, onChatTabClose } from "./chat.js";
 
 const btnPrivacyList = document.querySelectorAll(".btn-toggle-privacy");
 
@@ -72,6 +72,7 @@ export function initUI() {
         onChatTabOpen();
       } else {
         $("#fab").style.display = "flex";
+        onChatTabClose();
       }
     };
   });
